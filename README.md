@@ -10,7 +10,7 @@ API REST de aprendizaje que implementa un CRUD de productos con NestJS 10, Prism
 
 ## Estado del proyecto
 
-Proyecto de aprendizaje con un CRUD completo y funcional para la entidad `Product`. El paquete en `package.json` se llama `restapi-backend` y la licencia es `UNLICENSED`. El archivo SQLite (`prisma/dev.db`) vive en el repo como parte del entorno de desarrollo.
+Proyecto de aprendizaje con un CRUD completo y funcional para la entidad `Product`. La base SQLite (`prisma/dev.db`) no está en el repo: se crea en local con `npx prisma migrate dev`.
 
 ## Stack
 
@@ -18,6 +18,7 @@ Proyecto de aprendizaje con un CRUD completo y funcional para la entidad `Produc
 - Lenguaje: TypeScript 5.1
 - ORM: Prisma 6 con `@prisma/client`
 - BD: SQLite (configurable vía `DATABASE_URL`)
+- Validación: class-validator y class-transformer con el `ValidationPipe` global
 - Testing: Jest 29 + Supertest
 - Tooling: ESLint 8, Prettier 3
 
@@ -43,7 +44,7 @@ Crea un archivo `.env` con:
 ## Base de datos
 
 ```bash
-# Aplicar migraciones en desarrollo
+# Crear la base y aplicar migraciones en desarrollo
 npx prisma migrate dev
 
 # Generar el cliente de Prisma
@@ -64,7 +65,7 @@ npm run build
 npm run start:prod
 ```
 
-Por defecto el servidor queda en `http://localhost:3000`.
+Por defecto el servidor queda en `http://localhost:4000/api`.
 
 ## Scripts disponibles
 
@@ -79,7 +80,7 @@ Por defecto el servidor queda en `http://localhost:3000`.
 | `lint` | Corre ESLint con `--fix` |
 | `test` | Ejecuta tests unitarios con Jest |
 | `test:cov` | Jest con cobertura |
-| `test:e2e` | Ejecuta tests end-to-end |
+| `test:e2e` | Ejecuta tests end-to-end sobre una base SQLite aparte (`prisma/test-e2e.db`) |
 
 ## Modelo de datos
 
@@ -101,13 +102,13 @@ Recurso `products` persistido vía Prisma:
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| POST | `/products` | Crea un producto (body tipo `CreateProductDto`). Responde 409 si el `name` está duplicado (código Prisma `P2002`) |
-| GET | `/products` | Lista todos los productos |
-| GET | `/products/:id` | Obtiene un producto por id (404 si no existe) |
-| PATCH | `/products/:id` | Actualiza un producto (body tipo `UpdateProductDto`) |
-| DELETE | `/products/:id` | Elimina un producto |
+| POST | `/api/products` | Crea un producto (body tipo `CreateProductDto`). Responde 400 si los datos no son válidos y 409 si el `name` está duplicado (código Prisma `P2002`) |
+| GET | `/api/products` | Lista todos los productos |
+| GET | `/api/products/:id` | Obtiene un producto por id (404 si no existe) |
+| PATCH | `/api/products/:id` | Actualiza un producto (body tipo `UpdateProductDto`). Responde 400, 404 o 409 según el error |
+| DELETE | `/api/products/:id` | Elimina un producto (404 si no existe) |
 
-`CreateProductDto` se deriva del modelo Prisma como `Omit<Product, 'id' | 'createdAt' | 'updatedAt'>` y `UpdateProductDto` lo extiende como parcial.
+`CreateProductDto` valida `name` y `price` (obligatorios), `description` e `image` (opcionales). `UpdateProductDto` es su versión parcial (`PartialType`).
 
 ## Estructura del proyecto
 
