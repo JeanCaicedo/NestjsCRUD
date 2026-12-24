@@ -60,6 +60,14 @@ describe('Products (e2e)', () => {
     await api().get('/api/products').expect(200, []);
   });
 
+  it('responde 400 si el id es demasiado grande', async () => {
+    for (const id of ['99999999999999999999', '-99999999999999999999']) {
+      await api().get(`/api/products/${id}`).expect(400);
+      await api().patch(`/api/products/${id}`).send({ price: 1 }).expect(400);
+      await api().delete(`/api/products/${id}`).expect(400);
+    }
+  });
+
   it('responde 404 al editar o borrar un id inexistente', async () => {
     await api().patch('/api/products/999').send({ price: 1 }).expect(404);
     await api().delete('/api/products/999').expect(404);

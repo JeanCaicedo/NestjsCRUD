@@ -108,6 +108,8 @@ Recurso `products` persistido vía Prisma:
 | PATCH | `/api/products/:id` | Actualiza un producto (body tipo `UpdateProductDto`). Responde 400, 404 o 409 según el error |
 | DELETE | `/api/products/:id` | Elimina un producto (404 si no existe) |
 
+Un `id` que no es un número entero o que es demasiado grande responde 400.
+
 `CreateProductDto` valida `name` y `price` (obligatorios), `description` e `image` (opcionales). `UpdateProductDto` es su versión parcial (`PartialType`).
 
 ## Estructura del proyecto
@@ -124,6 +126,7 @@ src/
     │   └── update-product.dto.ts
     ├── entities/
     │   └── product.entity.ts
+    ├── parse-id.pipe.ts
     ├── products.controller.ts
     ├── products.controller.spec.ts
     ├── products.module.ts
