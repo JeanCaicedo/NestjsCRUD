@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 
 @Injectable()
@@ -19,6 +19,7 @@ export class ProductsService {
           throw new ConflictException(`El producto con el nombre ${createProductDto.name} ya existe`);
         }
       }
+      throw error;
     }
   }
 
@@ -39,28 +40,40 @@ export class ProductsService {
   }
 
   async update(id: number, updateProductDto: UpdateProductDto) {
-    const productFound = await this.prismaService.product.update({
-      where: {
-        id: id,
-      },
-      data: updateProductDto,
-    });
-    if (!productFound) {
-      throw new NotFoundException(`Product con id: ${id} no encontrado`);
+    try {
+      return await this.prismaService.product.update({
+        where: {
+          id: id,
+        },
+        data: updateProductDto,
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === 'P2025') {
+          throw new NotFoundException(`Product con id: ${id} no encontrado`);
+        }
+        if (error.code === 'P2002') {
+          throw new ConflictException(`El producto con el nombre ${updateProductDto.name} ya existe`);
+        }
+      }
+      throw error;
     }
-    return productFound;
   }
 
   async remove(id: number) {
-    const deleteProduct = await this.prismaService.product.delete({
-      where: {
-        id: id,
-      },
-    });
-
-    if (!deleteProduct) {
-      throw new NotFoundException(`Product con id: ${id} no encontrado`);
+    try {
+      return await this.prismaService.product.delete({
+        where: {
+          id: id,
+        },
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === 'P2025') {
+          throw new NotFoundException(`Product con id: ${id} no encontrado`);
+        }
+      }
+      throw error;
     }
-    return deleteProduct;
   }
 }

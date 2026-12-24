@@ -1,3 +1,7 @@
-import { CreateProductDto } from "./create-product.dto";
+import { PartialType } from '@nestjs/mapped-types';
+import { CreateProductDto } from './create-product.dto';
 
-export type UpdateProductDto = Partial<CreateProductDto>;
+// skipNullProperties: false hace que un name o price nulo responda 400
+export class UpdateProductDto extends PartialType(CreateProductDto, {
+  skipNullProperties: false,
+}) {}
